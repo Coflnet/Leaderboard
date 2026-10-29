@@ -8,7 +8,38 @@ on:
   workflow_dispatch:
 
 jobs:
+  integration:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      cassandra:
+        image: cassandra:5.0.9@sha256:ae4cc2e4b62a5b2a2dd1645ba827cb50c589cc7531bcffe8b8b60ac3b1adc79d
+        ports:
+          - 127.0.0.1:9042:9042
+        env:
+          MAX_HEAP_SIZE: 512M
+          HEAP_NEWSIZE: 100M
+          CASSANDRA_NUM_TOKENS: 16
+        options: >-
+          --memory 2g --cpus 2
+          --health-cmd "cqlsh -e 'SELECT key FROM system.local'"
+          --health-interval 10s --health-timeout 10s --health-retries 18 --health-start-period 30s
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test Leaderboard.csproj --filter "TestCategory=Integration"
+
   container-ci:
+    needs: integration
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      security-events: write
     uses: Coflnet/.github/.github/workflows/container-ci.yml@main
     with:
       k8s_file: main/leaderboard/chart/values.yaml

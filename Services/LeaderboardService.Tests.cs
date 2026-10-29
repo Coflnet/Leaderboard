@@ -11,6 +11,7 @@ using ISession = Cassandra.ISession;
 
 namespace Coflnet.Leaderboard.Services;
 
+[Category("Integration")]
 public class LeaderboardServiceTests
 {
     private ISession session;

@@ -3,7 +3,7 @@ WORKDIR /build
 COPY Leaderboard.csproj Leaderboard.csproj
 RUN dotnet restore
 COPY . .
-RUN dotnet test
+RUN dotnet test --filter "TestCategory!=Integration"
 RUN dotnet publish -c release -o /app /p:UseAppHost=false /p:PublishReadyToRun=true
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra
